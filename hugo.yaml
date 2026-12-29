@@ -3,7 +3,7 @@ locale: zh-CN
 timeZone: Asia/Shanghai
 defaultContentLanguage: zh
 defaultContentLanguageInSubdir: false
-title: gendlee 的博客
+title: zion 的博客
 theme:
   - PaperMod
 enableRobotsTXT: true
@@ -36,7 +36,7 @@ menus:
 
 params:
   env: production
-  title: gendlee 的博客
+  title: zion 的博客
   description: 记录技术、项目与持续学习。
   keywords: [博客, 技术, 工程, Hugo]
   author: gendlee
