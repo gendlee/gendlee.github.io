@@ -88,6 +88,8 @@ git push -u origin main
 
 ## 本地预览与手动导入
 
+`preview.ps1` 会先检查 `inbox/`；如果发现待处理导出，会自动导入 `content/posts/`（标记为 `draft: false`，但不会提交或推送），把原始导出移入 `inbox/_processed/`，然后启动服务器。因此以后可以直接运行预览脚本，不必先单独执行导入命令。
+
 Hugo 是真实站点构建工具。发布前建议检查一次：
 
 ```powershell

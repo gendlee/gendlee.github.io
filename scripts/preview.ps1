@@ -31,6 +31,30 @@ if (-not (Test-Path -LiteralPath (Join-Path $themeDir "theme.toml"))) {
     }
 }
 
+$inbox = Join-Path $projectRoot "inbox"
+$pendingExports = @(Get-ChildItem -LiteralPath $inbox -Force | Where-Object {
+    $_.Name -ne ".gitkeep" -and $_.Name -ne "_processed"
+})
+if ($pendingExports.Count -gt 0) {
+    $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
+    if ($null -eq $pythonCommand) {
+        throw "inbox 中有待导入文章，但未找到 Python 3。"
+    }
+    Write-Host "检测到 inbox 中的 Notion 导出，开始整理..." -ForegroundColor Cyan
+    & $pythonCommand.Source (Join-Path $PSScriptRoot "import_notion.py") $inbox --publish
+    if ($LASTEXITCODE -ne 0) {
+        throw "Notion 导出整理失败，请按上面的错误修正后重试。"
+    }
+
+    $processedRoot = Join-Path $inbox "_processed"
+    $archiveDir = Join-Path $processedRoot (Get-Date -Format "yyyyMMdd-HHmmss")
+    New-Item -ItemType Directory -Path $archiveDir -Force | Out-Null
+    foreach ($item in $pendingExports) {
+        Move-Item -LiteralPath $item.FullName -Destination $archiveDir
+    }
+    Write-Host "文章已导入 content/posts，原始导出已移入 inbox/_processed/。" -ForegroundColor Green
+}
+
 $serverArgs = @("server", "--bind", "127.0.0.1", "--port", "$Port")
 if ($IncludeDrafts) {
     $serverArgs += "-D"

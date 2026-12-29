@@ -1,5 +1,6 @@
 baseURL: https://gendlee.github.io/
 locale: zh-CN
+timeZone: Asia/Shanghai
 defaultContentLanguage: zh
 defaultContentLanguageInSubdir: false
 title: gendlee 的博客

@@ -1,5 +1,6 @@
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -70,10 +71,16 @@ class NotionImportTests(unittest.TestCase):
 
     def test_default_is_draft_and_strict_check_rejects_it(self):
         (self.inbox / "draft.md").write_text("# 草稿标题\n\n尚未检查。\n", encoding="utf-8")
-        code, output = self.run_import("--date", "2026-12-29")
+        code, output = self.run_import()
         self.assertEqual(code, 0, output)
         article = (self.content / "草稿标题" / "index.md").read_text(encoding="utf-8")
         self.assertIn("draft: true", article)
+        date_match = re.search(r"^date: (.+)$", article, re.MULTILINE)
+        self.assertIsNotNone(date_match)
+        self.assertRegex(
+            date_match.group(1),
+            r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$",
+        )
         report = check_posts.run_checks(self.content)
         self.assertTrue(any("仍是草稿" in warning for warning in report.warnings))
 

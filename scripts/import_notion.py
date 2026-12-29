@@ -51,8 +51,9 @@ class Bundle:
 
 
 def _today_iso() -> str:
-    # A date-only default keeps an unchanged re-import idempotent during the day.
-    return datetime.now().astimezone().date().isoformat()
+    # Keep an explicit UTC offset so Hugo never interprets today as UTC midnight
+    # and temporarily hides the post as a future-dated article.
+    return datetime.now().astimezone().replace(microsecond=0).isoformat()
 
 
 def _validate_date(value: str) -> str:
