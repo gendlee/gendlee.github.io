@@ -12,21 +12,16 @@ if (Test-Path -LiteralPath $hugoExe) {
     return $hugoExe
 }
 
-$architecture = $null
-try {
-    $architecture = [string][System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
-} catch {
-    $architecture = $env:PROCESSOR_ARCHITECTURE
+$downloadArch = "amd64"
+$machineArchitecture = [string]$env:PROCESSOR_ARCHITECTURE
+if (-not [string]::IsNullOrWhiteSpace([string]$env:PROCESSOR_ARCHITEW6432)) {
+    $machineArchitecture = [string]$env:PROCESSOR_ARCHITEW6432
 }
-if ([string]::IsNullOrWhiteSpace($architecture)) {
-    $architecture = $env:PROCESSOR_ARCHITEW6432
-}
-$architecture = ([string]$architecture).ToUpperInvariant()
-if ($architecture -notin @("X64", "AMD64")) {
-    throw "自动安装目前只支持 64 位 Windows（当前架构：$architecture）。"
+if ($machineArchitecture -match "^(?i)arm64$") {
+    $downloadArch = "arm64"
 }
 
-$archiveName = "hugo_" + $Version + "_windows-amd64.zip"
+$archiveName = "hugo_" + $Version + "_windows-" + $downloadArch + ".zip"
 $checksumsName = "hugo_" + $Version + "_checksums.txt"
 $baseUrl = "https://github.com/gohugoio/hugo/releases/download/v" + $Version
 $installToken = [Guid]::NewGuid()
