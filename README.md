@@ -173,6 +173,9 @@ python scripts/check_posts.py --strict
 **提示 `hugo` 不是内部或外部命令**  
 直接运行 `.\scripts\preview.ps1 -IncludeDrafts` 或 `.\scripts\setup.ps1`，脚本会自动下载便携版到 `.tools/hugo/`，不需要修改系统 PATH 或重新打开终端。若自动下载失败，请检查 github.com 的网络连接。
 
+**提示 `Branch "main" is not allowed to deploy to github-pages`**  
+打开 **Settings → Environments → github-pages**，在 **Deployment branches and tags** 中删除旧的 `master` 自定义规则，添加 `main`。如果只有 `main` 一个规则，也可以选择 **Protected branches**，但要先确保 `main` 已启用分支保护。保存后，在 Actions 页面重新运行失败的部署。
+
 **`git push` 失败**  
 确认已经登录 GitHub、远程地址正确，并且对 `gendlee/gendlee.github.io` 有推送权限。`gh` 不是必需工具。
 
