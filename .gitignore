@@ -1,3 +1,6 @@
+# Local tools downloaded by scripts
+/.tools/
+
 # Hugo build output and caches
 /public/
 /resources/_gen/

@@ -18,7 +18,12 @@ if ($LASTEXITCODE -ne 0) {
 
 $hugo = Get-Command hugo -ErrorAction SilentlyContinue
 if ($null -eq $hugo) {
-    Write-Warning "主题已就绪，但本机未安装 Hugo。请安装 Hugo 后运行 .\scripts\preview.ps1。"
+    $hugoExe = & (Join-Path $PSScriptRoot "install-hugo.ps1") -Version "0.173.2"
 } else {
-    & $hugo.Source version
+    $hugoExe = $hugo.Source
+}
+
+& $hugoExe version
+if ($LASTEXITCODE -ne 0) {
+    throw "Hugo 无法启动。"
 }

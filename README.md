@@ -22,6 +22,7 @@
 │   ├── bloglib.py                 # 共用的 Markdown/Front Matter 功能
 │   ├── check_posts.py             # 发布前检查
 │   ├── import_notion.py           # Notion 导出归档
+│   ├── install-hugo.ps1           # 下载并校验便携版 Hugo
 │   ├── preview.ps1                # 本地预览
 │   ├── publish.ps1                # 一键整理、检查、提交、推送
 │   └── setup.ps1                  # 初始化 PaperMod 子模块
@@ -34,7 +35,7 @@
 
 ## 一次性准备
 
-本机需要 Git、Python 3（3.8 或更高版本）和 Hugo。PaperMod 当前安装文档要求 Hugo 0.146.0 或更高版本；GitHub Actions 已固定使用 Hugo 0.173.2，避免每月构建结果漂移。
+本机需要 Git 和 Python 3（3.8 或更高版本）。Hugo 无需手工安装：`preview.ps1` 或 `setup.ps1` 首次运行时会下载官方 64 位 Windows 便携版 Hugo 0.173.2 到被 Git 忽略的 `.tools/hugo/`，校验 SHA-256 后直接使用；如果全局已经安装 Hugo，则优先使用全局版本。GitHub Actions 同样固定使用 Hugo 0.173.2，避免构建结果随时间漂移。
 
 进入仓库后，先获取主题：
 
@@ -168,7 +169,7 @@ python scripts/check_posts.py --strict
 运行 `git submodule update --init --recursive`，确认 `themes/PaperMod` 不为空。
 
 **提示 `hugo` 不是内部或外部命令**  
-安装 Hugo 后重新打开终端。Windows 可从 Hugo 官方 GitHub Releases 下载；GitHub Actions 不需要本机安装 Hugo。
+直接运行 `.\scripts\preview.ps1 -IncludeDrafts` 或 `.\scripts\setup.ps1`，脚本会自动下载便携版到 `.tools/hugo/`，不需要修改系统 PATH 或重新打开终端。若自动下载失败，请检查 github.com 的网络连接。
 
 **`git push` 失败**  
 确认已经登录 GitHub、远程地址正确，并且对 `gendlee/gendlee.github.io` 有推送权限。`gh` 不是必需工具。
