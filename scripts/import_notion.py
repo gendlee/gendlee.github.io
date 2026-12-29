@@ -469,7 +469,7 @@ def _zip_files(base: Path) -> List[Path]:
     archives = []
     for path in sorted(base.rglob("*.zip")):
         relative_parts = path.relative_to(base).parts
-        if any(part.startswith(".") or part == "__MACOSX" for part in relative_parts):
+        if any(part.startswith(".") or part in ("__MACOSX", "_processed") for part in relative_parts):
             continue
         archives.append(path)
     return archives
