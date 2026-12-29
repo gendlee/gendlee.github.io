@@ -67,17 +67,16 @@ if ($LASTEXITCODE -ne 0) {
 
 & git diff --cached --quiet -- content/posts
 $hasContentChanges = ($LASTEXITCODE -ne 0)
-if (-not $hasContentChanges) {
-    Write-Host "content/posts 没有需要提交的变化，无需推送。" -ForegroundColor Green
-    exit 0
-}
-
-if ([string]::IsNullOrWhiteSpace($Message)) {
-    $Message = "publish: update blog posts " + (Get-Date -Format "yyyy-MM-dd HH:mm")
-}
-& git commit -m $Message -- content/posts
-if ($LASTEXITCODE -ne 0) {
-    throw "git commit 失败。请先检查上面的 Git 信息。"
+if ($hasContentChanges) {
+    if ([string]::IsNullOrWhiteSpace($Message)) {
+        $Message = "publish: update blog posts " + (Get-Date -Format "yyyy-MM-dd HH:mm")
+    }
+    & git commit -m $Message -- content/posts
+    if ($LASTEXITCODE -ne 0) {
+        throw "git commit 失败。请先检查上面的 Git 信息。"
+    }
+} else {
+    Write-Host "content/posts 没有新的变化，将继续检查并推送已有本地提交。" -ForegroundColor Yellow
 }
 
 & git push
