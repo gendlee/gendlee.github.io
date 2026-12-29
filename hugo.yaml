@@ -39,7 +39,7 @@ params:
   title: zion 的博客
   description: 记录技术、项目与持续学习。
   keywords: [博客, 技术, 工程, Hugo]
-  author: gendlee
+  author: zion
   DateFormat: "2006-01-02"
   defaultTheme: auto
   disableThemeToggle: false
