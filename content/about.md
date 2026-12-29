@@ -7,6 +7,6 @@ ShowToc: false
 comments: false
 ---
 
-这里是 zion 的个人博客，记录技术实践、项目经验与持续学习。
+一个崇尚民主与科学的人。
 
 博客使用 Hugo 和 PaperMod 生成，通过 GitHub Actions 自动部署到 GitHub Pages。
