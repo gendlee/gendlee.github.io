@@ -61,7 +61,7 @@ params:
   tocopen: false
 
   homeInfoParams:
-    Title: "你好，我是 gendlee"
+    Title: "你好，我是 zion"
     Content: "在这里记录技术、项目与持续学习。文章由 Notion 写作导出，经本地脚本整理后自动发布。"
 
   socialIcons:
