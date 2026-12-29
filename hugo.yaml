@@ -1,5 +1,7 @@
 baseURL: https://gendlee.github.io/
-languageCode: zh-cn
+locale: zh-CN
+defaultContentLanguage: zh
+defaultContentLanguageInSubdir: false
 title: gendlee 的博客
 theme:
   - PaperMod
