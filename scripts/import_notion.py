@@ -406,6 +406,15 @@ def build_bundle(
     )
 
 
+def _bundles_equal(left: Bundle, right: Bundle) -> bool:
+    if left.index_text != right.index_text or set(left.images) != set(right.images):
+        return False
+    return all(
+        left.images[name].read_bytes() == right.images[name].read_bytes()
+        for name in left.images
+    )
+
+
 def _bundle_matches(bundle: Bundle) -> bool:
     if not bundle.target.is_dir():
         return False
@@ -456,6 +465,16 @@ def _write_bundle(bundle: Bundle) -> None:
             shutil.rmtree(str(staging), ignore_errors=True)
 
 
+def _zip_files(base: Path) -> List[Path]:
+    archives = []
+    for path in sorted(base.rglob("*.zip")):
+        relative_parts = path.relative_to(base).parts
+        if any(part.startswith(".") or part == "__MACOSX" for part in relative_parts):
+            continue
+        archives.append(path)
+    return archives
+
+
 def import_source(args: argparse.Namespace) -> int:
     source = Path(args.source).resolve()
     content_root = Path(args.content_dir).resolve()
@@ -464,24 +483,36 @@ def import_source(args: argparse.Namespace) -> int:
 
     with tempfile.TemporaryDirectory(prefix="notion-import-") as temp_name:
         temp = Path(temp_name)
-        archive = source.suffix.lower() == ".zip"
-        if archive:
+        import_items = []  # type: List[Tuple[Path, Path]]
+        archive_count = 0
+
+        if source.suffix.lower() == ".zip":
             export_root = temp / "export"
             export_root.mkdir()
             _extract_zip_safely(source, export_root)
+            archive_count = 1
+            import_items.extend((path, export_root) for path in _markdown_files(export_root))
         elif source.is_dir():
-            export_root = source
+            import_items.extend((path, source) for path in _markdown_files(source))
+            for archive_index, archive_path in enumerate(_zip_files(source), start=1):
+                export_root = temp / "export-{:04d}".format(archive_index)
+                export_root.mkdir()
+                _extract_zip_safely(archive_path, export_root)
+                archive_count += 1
+                import_items.extend(
+                    (path, export_root) for path in _markdown_files(export_root)
+                )
         elif source.suffix.lower() == ".md":
             # A single pasted Markdown file can reference images next to it.
-            export_root = source.parent
+            import_items.append((source, source.parent))
         else:
             raise BlogError("导入源必须是 Markdown 文件、目录或 ZIP：{}".format(source))
 
-        if source.is_file() and source.suffix.lower() == ".md":
-            files = [source]
-        else:
-            files = _markdown_files(export_root)
+        files = [item[0] for item in import_items]
         if not files:
+            if archive_count:
+                print("错误：在 {} 个 ZIP 中没有发现 Markdown 文件。".format(archive_count), file=sys.stderr)
+                return 2
             print("没有在 {} 中发现 Markdown 文件。".format(source))
             return 0
         if args.slug and len(files) != 1:
@@ -495,8 +526,8 @@ def import_source(args: argparse.Namespace) -> int:
             categories = [item.strip() for item in categories if item.strip()]
 
         bundles = []
-        seen_slugs = {}
-        for file_path in files:
+        seen_bundles = {}
+        for file_path, export_root in import_items:
             bundle = build_bundle(
                 file_path,
                 export_root,
@@ -507,13 +538,17 @@ def import_source(args: argparse.Namespace) -> int:
                 tags_override=tags,
                 categories_override=categories,
             )
-            if bundle.slug in seen_slugs:
+            if bundle.slug in seen_bundles:
+                previous_bundle = seen_bundles[bundle.slug]
+                if _bundles_equal(previous_bundle, bundle):
+                    print("提示：忽略内容完全相同的重复导出：{}".format(bundle.source.name))
+                    continue
                 raise BlogError(
-                    "两次导出得到相同文章 URL '{}'：{} 与 {}".format(
-                        bundle.slug, seen_slugs[bundle.slug], file_path
+                    "两次导出得到相同文章 URL '{}' 且内容不同：{} 与 {}".format(
+                        bundle.slug, previous_bundle.source.name, file_path
                     )
                 )
-            seen_slugs[bundle.slug] = file_path
+            seen_bundles[bundle.slug] = bundle
             if bundle.target.exists() and not _bundle_matches(bundle) and not args.force:
                 raise BlogError(
                     "文章已存在且内容不同：{}\n确认要覆盖时重新运行并加 --force，或用 --slug 指定新地址。".format(
@@ -540,7 +575,11 @@ def import_source(args: argparse.Namespace) -> int:
                 print("  提示：{}".format(warning))
             imported += 1
 
-        print("完成：新写入/覆盖 {} 篇，未变化 {} 篇，共发现 {} 篇。".format(imported, skipped, len(bundles)))
+        print(
+            "完成：新写入/覆盖 {} 篇，未变化 {} 篇，共发现 {} 篇（{} 个 ZIP）。".format(
+                imported, skipped, len(bundles), archive_count
+            )
+        )
         return 0
 
 

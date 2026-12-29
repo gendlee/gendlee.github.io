@@ -1,6 +1,7 @@
 import contextlib
 import io
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -134,6 +135,56 @@ class NotionImportTests(unittest.TestCase):
         self.assertEqual(self.run_import("--date", "2026-12-29", "--force")[0], 0)
         article = (self.content / "existing" / "index.md").read_text(encoding="utf-8")
         self.assertIn("Second version.", article)
+
+    def test_rewrites_image_filenames_containing_parentheses(self):
+        (self.inbox / "diagram_(1).png").write_bytes(PNG)
+        (self.inbox / "drawing.md").write_text(
+            "# Drawing with Parentheses\n\n"
+            "![diagram](diagram_(1).png)\n",
+            encoding="utf-8",
+        )
+
+        code, output = self.run_import("--date", "2026-12-29", "--publish")
+        self.assertEqual(code, 0, output)
+        article = (self.content / "drawing-with-parentheses" / "index.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("![diagram](images/01-diagram_-1.png)", article)
+        self.assertTrue(
+            (self.content / "drawing-with-parentheses" / "images" / "01-diagram_-1.png").is_file()
+        )
+
+    def test_imports_multiple_zip_archives_from_directory(self):
+        for slug, title, body in (
+            ("alpha", "Alpha Article", "Alpha body."),
+            ("beta", "Beta Article", "Beta body."),
+        ):
+            archive = self.inbox / (slug + ".zip")
+            with zipfile.ZipFile(str(archive), "w") as zipped:
+                zipped.writestr(
+                    title + ".md",
+                    "# " + title + "\n\n"
+                    "date: 2021/01/02\n"
+                    "summary: " + title + " summary.\n"
+                    "status: Published\n"
+                    "tags: 测试\n"
+                    "type: Post\n"
+                    "slug: " + slug + "\n"
+                    "category: 测试分类\n\n"
+                    + body + "\n",
+                )
+
+        shutil.copyfile(str(self.inbox / "alpha.zip"), str(self.inbox / "alpha-copy.zip"))
+
+        code, output = self.run_import("--publish")
+        self.assertEqual(code, 0, output)
+        self.assertIn("3 个 ZIP", output)
+        self.assertIn("忽略内容完全相同的重复导出", output)
+        for slug, body in (("alpha", "Alpha body."), ("beta", "Beta body.")):
+            article = (self.content / slug / "index.md").read_text(encoding="utf-8")
+            self.assertIn(body, article)
+            self.assertIn("draft: false", article)
+            self.assertIn('categories: ["测试分类"]', article)
 
     def test_zip_path_traversal_is_rejected(self):
         archive = self.root / "unsafe.zip"
