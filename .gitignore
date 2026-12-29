@@ -1,0 +1,23 @@
+# Hugo build output and caches
+/public/
+/resources/_gen/
+/.hugo_build.lock
+/hugo_stats.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local Notion exports (processed content is committed under content/posts)
+/inbox/*
+!/inbox/.gitkeep
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local task notes
+/.codex
