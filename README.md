@@ -113,6 +113,22 @@ hugo new content posts/my-new-post/index.md
 
 `import_notion.py` 支持 `--tags`、`--categories`（英文逗号分隔）、`--draft`、`--publish`、`--force` 和 `--date`。不带 `--publish` 或 `--draft` 时，已有 Front Matter 的 `draft` 值会保留；没有该字段时默认作为草稿，避免意外发布未检查内容。
 
+### Notion 数据库属性
+
+从 Notion 数据库导出的 Markdown 有时会在标题后附带一段属性文本：
+
+```text
+date: 2021/10/14
+summary: 文章摘要
+status: Published
+tags: 算法
+type: Post
+slug: lru
+category: CS基础
+```
+
+当这类属性块出现在正文开头时，导入器会自动完成转换并从正文删除：`date` 转为 ISO 日期，`summary` 转为摘要，`status: Published` 转为 `draft: false`（其他状态作为草稿），`tags` 和 `category` 转为列表，`slug` 决定文章 URL。`type: Post` 等 Notion 内部字段不会出现在最终页面中。
+
 ### 手工写 Front Matter
 
 ```yaml

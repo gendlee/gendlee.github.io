@@ -160,6 +160,98 @@ def _string_list(value: object) -> List[str]:
     return []
 
 
+_NOTION_PROPERTY_RE = re.compile(r"^([A-Za-z][A-Za-z ]{0,24}):[ \t]*(.*?)\s*$")
+_NOTION_PROPERTY_KEYS = {
+    "date",
+    "summary",
+    "status",
+    "tags",
+    "type",
+    "slug",
+    "category",
+    "categories",
+}
+
+
+def _split_notion_values(value: str) -> List[str]:
+    return [item.strip() for item in re.split(r"[,，、;；]", value) if item.strip()]
+
+
+def _normalize_notion_date(value: str) -> str:
+    match = re.fullmatch(r"(\d{4})/(\d{1,2})/(\d{1,2})", value.strip())
+    if match:
+        return "{:04d}-{:02d}-{:02d}".format(
+            int(match.group(1)), int(match.group(2)), int(match.group(3))
+        )
+    return value.strip()
+
+
+def _extract_notion_properties(body: str) -> Tuple[str, Dict[str, object]]:
+    """Detect a Notion database property block at the start of the body.
+
+    Notion's Markdown & CSV export places database properties immediately
+    after the page title as 'key: value' lines. They are metadata, not
+    article content, so convert the fixed set into Hugo front matter fields.
+    """
+    lines = body.splitlines(keepends=True)
+    index = 0
+    while index < len(lines) and not lines[index].strip():
+        index += 1
+
+    raw_properties = {}  # type: Dict[str, str]
+    while index < len(lines):
+        match = _NOTION_PROPERTY_RE.match(lines[index].rstrip("\r\n"))
+        if not match:
+            break
+        key = match.group(1).strip().lower()
+        if key not in _NOTION_PROPERTY_KEYS:
+            break
+        if key not in raw_properties:
+            raw_properties[key] = match.group(2).strip()
+        index += 1
+
+    supporting_keys = {
+        "summary",
+        "status",
+        "tags",
+        "type",
+        "slug",
+        "category",
+        "categories",
+    }
+    detected = (
+        "date" in raw_properties
+        and len(supporting_keys.intersection(raw_properties)) >= 2
+    )
+    if not detected:
+        return body, {}
+
+    properties = {}  # type: Dict[str, object]
+    properties["date"] = _normalize_notion_date(raw_properties.get("date", ""))
+    if raw_properties.get("summary"):
+        properties["summary"] = raw_properties["summary"]
+    if raw_properties.get("slug"):
+        properties["slug"] = raw_properties["slug"]
+
+    status = raw_properties.get("status", "").strip().lower()
+    if status:
+        properties["draft"] = status not in ("published", "public", "发布", "已发布")
+
+    tags = _split_notion_values(raw_properties.get("tags", ""))
+    if tags:
+        properties["tags"] = tags
+
+    categories = _split_notion_values(raw_properties.get("category", ""))
+    for category in _split_notion_values(raw_properties.get("categories", "")):
+        if category not in categories:
+            categories.append(category)
+    if categories:
+        properties["categories"] = categories
+
+    remaining_body = "".join(lines[index:]).lstrip("\r\n")
+    return remaining_body, properties
+
+
 def _yaml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
@@ -237,28 +329,32 @@ def build_bundle(
     if not title:
         raise BlogError("{} 缺少标题".format(source_file))
 
-    slug_source = cli_slug or str(front_matter.get("slug") or "").strip() or title
+    body, notion_properties = _extract_notion_properties(body)
+    effective_front_matter = dict(notion_properties)
+    effective_front_matter.update(front_matter)
+
+    slug_source = cli_slug or str(effective_front_matter.get("slug") or "").strip() or title
     slug = slugify(slug_source)
     if not slug:
         slug = "post-" + hashlib.sha1(title.encode("utf-8")).hexdigest()[:8]
 
-    date_source = cli_date or front_matter.get("date") or _today_iso()
+    date_source = cli_date or effective_front_matter.get("date") or _today_iso()
     date_value = _validate_date(str(date_source))
 
     if draft_override is not None:
         draft = draft_override
-    elif isinstance(front_matter.get("draft"), bool):
-        draft = bool(front_matter["draft"])
+    elif isinstance(effective_front_matter.get("draft"), bool):
+        draft = bool(effective_front_matter["draft"])
     else:
         draft = True
 
-    tags = tags_override if tags_override is not None else _string_list(front_matter.get("tags"))
+    tags = tags_override if tags_override is not None else _string_list(effective_front_matter.get("tags"))
     categories = (
         categories_override
         if categories_override is not None
-        else _string_list(front_matter.get("categories"))
+        else _string_list(effective_front_matter.get("categories"))
     )
-    summary = str(front_matter.get("summary") or front_matter.get("description") or "").strip()
+    summary = str(effective_front_matter.get("summary") or effective_front_matter.get("description") or "").strip()
 
     masked_body, fence_errors = mask_markdown(body)
     if fence_errors:

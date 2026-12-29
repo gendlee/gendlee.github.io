@@ -1,22 +1,14 @@
 ---
 title: "0002 LRU算法浅析"
-date: 2026-12-30T00:03:21+08:00
+date: 2021-10-14
 draft: false
-slug: "0002-lru算法浅析"
-tags: []
-categories: []
-summary: ""
+slug: "lru"
+tags: ["算法"]
+categories: ["CS基础"]
+summary: "LRU（Least Recently Used)，最近最少使用原则算法浅析。"
 showToc: true
 TocOpen: false
 ---
-
-date: 2021/10/14
-summary: LRU（Least Recently Used)，最近最少使用原则算法浅析。
-status: Published
-tags: 算法
-type: Post
-slug: lru
-category: CS基础
 
 ✏️原理概述：LRU（Least Recently Used)，最近最少使用原则实现的缓存淘汰算法。
 

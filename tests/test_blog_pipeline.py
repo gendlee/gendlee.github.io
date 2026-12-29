@@ -69,6 +69,40 @@ class NotionImportTests(unittest.TestCase):
         self.assertIn("未变化", output)
         self.assertEqual((bundle / "index.md").read_bytes(), before)
 
+    def test_notion_property_header_becomes_clean_front_matter(self):
+        (self.inbox / "lru.md").write_text(
+            "# 0002 LRU算法浅析\n\n"
+            "date: 2021/10/14\n"
+            "summary: LRU（Least Recently Used)，最近最少使用原则算法浅析。\n"
+            "status: Published\n"
+            "tags: 算法\n"
+            "type: Post\n"
+            "slug: lru\n"
+            "category: CS基础\n\n"
+            "这是文章正文。\n",
+            encoding="utf-8",
+        )
+
+        code, output = self.run_import()
+        self.assertEqual(code, 0, output)
+        article_path = self.content / "lru" / "index.md"
+        self.assertTrue(article_path.is_file())
+        article = article_path.read_text(encoding="utf-8")
+        self.assertIn("date: 2021-10-14", article)
+        self.assertIn("draft: false", article)
+        self.assertIn('slug: "lru"', article)
+        self.assertIn('tags: ["算法"]', article)
+        self.assertIn('categories: ["CS基础"]', article)
+        self.assertIn(
+            'summary: "LRU（Least Recently Used)，最近最少使用原则算法浅析。"',
+            article,
+        )
+        body = article.split("---", 2)[2]
+        self.assertIn("这是文章正文。", body)
+        self.assertNotIn("status: Published", body)
+        self.assertNotIn("type: Post", body)
+        self.assertNotIn("category: CS基础", body)
+
     def test_default_is_draft_and_strict_check_rejects_it(self):
         (self.inbox / "draft.md").write_text("# 草稿标题\n\n尚未检查。\n", encoding="utf-8")
         code, output = self.run_import()
