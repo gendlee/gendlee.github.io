@@ -157,7 +157,7 @@ python scripts/check_posts.py
 python scripts/check_posts.py --strict
 ```
 
-检查器不依赖 PyYAML 等第三方包。它检查 Front Matter、`title`、`date`、草稿状态、重复 URL、未闭合代码围栏、明显错误的图片语法、图片路径越界、缺失/损坏/伪装扩展名的图片。原始 HTML 在 Hugo 中被禁用，避免导出的不可信 HTML 进入页面。
+检查器不依赖 PyYAML 等第三方包。它检查 Front Matter、`title`、`date`、草稿状态、重复 URL、未闭合代码围栏、明显错误的图片语法、图片路径越界、缺失/损坏/伪装扩展名的图片。为了让 Notion 导出的提示块（如 aside 标签）和原生 HTML 正常显示，Hugo 已允许渲染原始 HTML；只应导入你信任的导出内容。
 
 ## GitHub Actions 如何工作
 
