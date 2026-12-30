@@ -5,7 +5,7 @@ draft: false
 slug: "spring-batch-dlb"
 tags: ["Spring"]
 categories: ["CS基础"]
-summary: "Spring Batch – The Domain Language of Batch"
+summary: "Spring Batch – The Domain Language of Batch官方文档解读"
 showToc: true
 TocOpen: false
 ---
@@ -23,6 +23,8 @@ TocOpen: false
 ## **一、先理解 Spring Batch 的整体架构**
 
 Spring Batch 把一个批处理任务拆分成多个不同职责的组件。
+
+![image.png](images/01-image.png)
 
 [Spring Batch Overview. Spring batch is a framework that allows… | by Ankitha Gowda | Medium](https://images.openai.com/static-rsc-4/xJZwmI0Xp1p61tTCSJb3hmUXtRnsN_Eo3TeJJf1NjwUQ-ASTDCRcTGP1jbTI554QYeNe_LA4tElMVSLbsjR6Dthg1OPBvvTliG6d16v43aWfe9uvvVMiYMybMsRWRqS6EdKYtnfpl1-3_wfziH7CZeqGD_4IMHiyrTlQfJB_a28?purpose=inline)
 
