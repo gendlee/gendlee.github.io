@@ -5,7 +5,7 @@ draft: false
 slug: "spring-batch-arc"
 tags: ["Spring"]
 categories: ["CS基础"]
-summary: "Spring Batch Architecture 官方文档"
+summary: "Spring Batch Architecture 官方文档解读"
 showToc: true
 TocOpen: false
 ---
@@ -16,7 +16,7 @@ TocOpen: false
 
 它不只是介绍 Spring Batch 的几个类，而是从企业级批处理系统的角度，讲解架构分层、数据处理策略、并发控制、分区处理、死锁预防等问题。
 
-我按照原文的章节顺序翻译，同时把一些比较生硬的技术表达换成容易理解的大白话，并结合实际 Java + Spring Batch 项目解释。
+我按照原文的章节顺序，同时把一些比较生硬的技术表达换成容易理解的大白话，并结合实际 Java + Spring Batch 项目解释。
 
 # **一、Spring Batch 的整体架构（Spring Batch Architecture）**
 
