@@ -7,30 +7,42 @@
 
 ## 如何使用
 
-大多数人只需要记住三个命令：
+Windows 使用 PowerShell，macOS 使用“终端（Terminal）”。日常只需要记住下面三件事：
 
-~~~powershell
-# 第一次使用：准备主题和 Hugo
-.\scripts\setup.ps1
-
-# 写完后先在本地看效果
-.\scripts\preview.ps1 -IncludeDrafts
-
-# 确认无误后发布到线上
-.\scripts\publish.ps1 -Push
-~~~
+| 用途 | Windows PowerShell | macOS 终端 |
+| --- | --- | --- |
+| 第一次使用：准备主题和 Hugo | `.\scripts\setup.ps1` | `bash scripts/setup.sh` |
+| 写完后先在本地看效果 | `.\scripts\preview.ps1 -IncludeDrafts` | `bash scripts/preview.sh --include-drafts` |
+| 确认无误后发布到线上 | `.\scripts\publish.ps1 -Push` | `bash scripts/publish.sh --push` |
 
 ### 第一次使用
 
 第一次在新电脑上使用时，按顺序做一次下面的准备。
 
-1. 打开 PowerShell，进入博客项目目录：
+1. 打开终端并进入博客项目目录。
+
+   **Windows PowerShell：**
 
    ~~~powershell
    cd E:\AI\github博客方案
    ~~~
 
-2. 准备主题和 Hugo：
+   **macOS 终端：**
+
+   ~~~bash
+   cd ~/github博客方案
+   ~~~
+
+   如果 Mac 上还没有项目，可在安装 Git 后先克隆：
+
+   ~~~bash
+   git clone --recurse-submodules git@github.com:gendlee/gendlee.github.io.git ~/github博客方案
+   cd ~/github博客方案
+   ~~~
+
+2. 准备 PaperMod 主题和 Hugo。
+
+   **Windows PowerShell：**
 
    ~~~powershell
    .\scripts\setup.ps1
@@ -38,14 +50,25 @@
 
    这个命令会自动下载 PaperMod 主题和便携版 Hugo，不需要手动配置环境变量，也不需要重新打开终端。
 
+   **macOS 终端：**
+
+   macOS 需要提前安装 Hugo 和 Python 3。先安装 Homebrew（<https://brew.sh/>），再执行：
+
+   ~~~bash
+   brew install git python hugo
+   bash scripts/setup.sh
+   ~~~
+
+   已经安装过这些工具时可以跳过 `brew install`。`setup.sh` 会初始化 PaperMod 主题，并检查 Git、Python 3 和 Hugo 是否可用。
+
 3. 在 GitHub 仓库中确认两项设置：
 
    - **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
    - **Settings → Environments → github-pages → Deployment branches and tags** 中只允许分支 **main**。
 
-4. 如果项目还没有连接 GitHub，执行：
+4. 如果项目还没有连接 GitHub，执行（Windows PowerShell 和 macOS 终端相同）：
 
-   ~~~powershell
+   ~~~bash
    git remote add origin git@github.com:gendlee/gendlee.github.io.git
    git push -u origin main
    ~~~
@@ -78,8 +101,16 @@ inbox/
 
 运行：
 
+**Windows PowerShell：**
+
 ~~~powershell
 .\scripts\preview.ps1 -IncludeDrafts
+~~~
+
+**macOS 终端：**
+
+~~~bash
+bash scripts/preview.sh --include-drafts
 ~~~
 
 脚本会自动完成这些准备：
@@ -95,14 +126,22 @@ inbox/
 
 <http://localhost:1313>
 
-检查标题、正文、目录、图片、代码块和手机排版。检查完成后，在 PowerShell 中按 **Ctrl+C** 停止预览。
+检查标题、正文、目录、图片、代码块和手机排版。检查完成后，在终端中按 **Ctrl+C** 停止预览。
 
 **第 4 步：一键发布**
 
 确认文章没有问题后运行：
 
+**Windows PowerShell：**
+
 ~~~powershell
 .\scripts\publish.ps1 -Push
+~~~
+
+**macOS 终端：**
+
+~~~bash
+bash scripts/publish.sh --push
 ~~~
 
 脚本会自动完成：
@@ -126,14 +165,14 @@ inbox/
 
 ### 常用操作
 
-| 我想做什么 | 运行什么 |
-| --- | --- |
-| 第一次准备环境 | `.\scripts\setup.ps1` |
-| 从 inbox 导入并本地预览 | `.\scripts\preview.ps1 -IncludeDrafts` |
-| 导入、检查、提交并推送 | `.\scripts\publish.ps1 -Push` |
-| 只导入和检查，不提交、不推送 | `.\scripts\publish.ps1` |
-| 重新导出后覆盖已有文章 | `.\scripts\publish.ps1 -Push -Force` |
-| 只检查已有文章 | `python scripts\check_posts.py --strict` |
+| 我想做什么 | Windows PowerShell | macOS 终端 |
+| --- | --- | --- |
+| 第一次准备环境 | `.\scripts\setup.ps1` | `bash scripts/setup.sh` |
+| 从 inbox 导入并本地预览 | `.\scripts\preview.ps1 -IncludeDrafts` | `bash scripts/preview.sh --include-drafts` |
+| 导入、检查、提交并推送 | `.\scripts\publish.ps1 -Push` | `bash scripts/publish.sh --push` |
+| 只导入和检查，不提交、不推送 | `.\scripts\publish.ps1` | `bash scripts/publish.sh` |
+| 重新导出后覆盖已有文章 | `.\scripts\publish.ps1 -Push -Force` | `bash scripts/publish.sh --push --force` |
+| 只检查已有文章 | `python scripts\check_posts.py --strict` | `python3 scripts/check_posts.py --strict` |
 
 ### 更新已经发布过的文章
 
@@ -141,11 +180,15 @@ inbox/
 
 确认要用新的导出完整替换旧文章时运行：
 
+**Windows PowerShell：**
+
 ~~~powershell
 .\scripts\publish.ps1 -Force
 ~~~
 
 先本地检查，确认无误后再运行：
+
+**Windows PowerShell：**
 
 ~~~powershell
 .\scripts\publish.ps1 -Push
@@ -153,16 +196,31 @@ inbox/
 
 也可以直接覆盖并发布：
 
+**Windows PowerShell：**
+
 ~~~powershell
 .\scripts\publish.ps1 -Push -Force
 ~~~
 
+**macOS 终端：**
+
+~~~bash
+# 只导入和检查，不提交、不推送
+bash scripts/publish.sh --force
+
+# 导入、检查、提交并推送
+bash scripts/publish.sh --push
+
+# 直接覆盖并发布
+bash scripts/publish.sh --push --force
+~~~
+
 ### 发布前必须知道
 
-- **不要只把文件放进 inbox 后执行普通 git push。** inbox 是本地处理区，不会直接进入网站。请运行 `.\scripts\publish.ps1 -Push`。
+- **不要只把文件放进 inbox 后执行普通 git push。** inbox 是本地处理区，不会直接进入网站。Windows 请运行 `.\scripts\publish.ps1 -Push`，macOS 请运行 `bash scripts/publish.sh --push`。
 - 可以一次把一个或多个 Notion ZIP 放进 inbox，批量导入支持一次多篇。
 - 内容完全相同的重复 ZIP 会自动跳过；不同文章使用了同一个 slug 时会报错。
-- 预览命令会把新文章标记为可发布，但不会提交或推送。只有运行带 `-Push` 的命令才会更新线上网站。
+- 预览命令会把新文章标记为可发布，但不会提交或推送。只有运行带 `-Push`（Windows）或 `--push`（macOS）的命令才会更新线上网站。
 - 推送完成后需要等待 GitHub Actions 完成部署，通常不会立刻出现在线上。
 
 ## 附录：详细说明
@@ -188,8 +246,11 @@ inbox/
 │   ├── check_posts.py             # 发布前检查
 │   ├── import_notion.py           # Notion 导出归档
 │   ├── install-hugo.ps1           # 下载并校验便携版 Hugo
+│   ├── preview.sh                 # macOS：自动导入并启动本地预览
 │   ├── preview.ps1                # 自动导入并启动本地预览
+│   ├── publish.sh                 # macOS：一键整理、检查、提交、推送
 │   ├── publish.ps1                # 一键整理、检查、提交、推送
+│   ├── setup.sh                   # macOS：检查环境并初始化主题
 │   └── setup.ps1                  # 初始化主题和 Hugo
 ├── tests/                         # 自动化测试
 ├── static/
@@ -203,13 +264,21 @@ inbox/
 
 本机需要 Git 和 Python 3，推荐 Python 3.8 或更高版本。
 
-Hugo 无需手工安装。`preview.ps1` 或 `setup.ps1` 第一次运行时会下载官方 64 位 Windows 便携版 Hugo 0.173.2 到被 Git 忽略的 `.tools/hugo/`，校验 SHA-256 后直接使用。如果电脑已经安装全局 Hugo，则优先使用全局版本。
+**Windows：** Hugo 无需手工安装。`preview.ps1` 或 `setup.ps1` 第一次运行时会下载官方 64 位 Windows 便携版 Hugo 0.173.2 到被 Git 忽略的 `.tools/hugo/`，校验 SHA-256 后直接使用。如果电脑已经安装全局 Hugo，则优先使用全局版本。
 
-GitHub Actions 使用同样的 Hugo 0.173.2，保证本地和线上使用一致版本。
+**macOS：** 需要安装 Hugo。推荐先安装 Homebrew，再运行：
+
+~~~bash
+brew install git python hugo
+~~~
+
+`setup.sh` 和 `preview.sh` 会使用 PATH 中的 `hugo`；未找到时会提示安装方法。安装完成后可用 `hugo version` 查看版本。
+
+GitHub Actions 固定使用 Hugo 0.173.2，本地建议安装相同版本后再发布。
 
 ### 一键发布具体做了什么
 
-运行 `.\scripts\publish.ps1 -Push` 时，脚本会：
+运行 Windows 的 `.\scripts\publish.ps1 -Push` 或 macOS 的 `bash scripts/publish.sh --push` 时，脚本会：
 
 - 读取 inbox 中的 Markdown 文件和 ZIP，一次可以处理多篇。
 - 安全解压 ZIP，拒绝包含越界路径或符号链接的压缩包。
@@ -250,11 +319,11 @@ category: CS基础
 
 ### 本地预览的工作原理
 
-`preview.ps1` 会先检查 inbox。如果发现待处理导出，会自动导入 content/posts，把原始文件移入 inbox/_processed，然后启动服务器。
+`preview.ps1`（Windows）和 `preview.sh`（macOS）会先检查 inbox。如果发现待处理导出，会自动导入 content/posts，把原始文件移入 inbox/_processed，然后启动服务器。
 
 等价的手动预览命令是：
 
-~~~powershell
+~~~bash
 hugo server -D
 ~~~
 
@@ -266,6 +335,8 @@ hugo server -D
 
 如果不想立即把文章标记为可发布，可以直接调用 Python 导入器：
 
+**Windows PowerShell：**
+
 ~~~powershell
 # 默认按草稿导入，便于继续检查
 python scripts/import_notion.py inbox/文章导出.zip
@@ -275,6 +346,19 @@ python scripts/import_notion.py inbox/文章导出.md --date 2026-12-29 --slug m
 
 # 使用数据库属性中的日期、slug、标签和分类
 python scripts/import_notion.py inbox/文章导出.zip --publish
+~~~
+
+**macOS 终端：**
+
+~~~bash
+# 默认按草稿导入，便于继续检查
+python3 scripts/import_notion.py inbox/文章导出.zip
+
+# 指定日期和 URL 后直接发布
+python3 scripts/import_notion.py inbox/文章导出.md --date 2026-12-29 --slug my-article --publish
+
+# 使用数据库属性中的日期、slug、标签和分类
+python3 scripts/import_notion.py inbox/文章导出.zip --publish
 ~~~
 
 导入器支持 `--tags`、`--categories`、`--draft`、`--publish`、`--force` 和 `--date`。
@@ -305,12 +389,24 @@ TocOpen: false
 
 ### 单独运行检查
 
+**Windows PowerShell：**
+
 ~~~powershell
 # 本地检查：错误会阻止命令，草稿和外部图片只显示警告
 python scripts\check_posts.py
 
 # 与 GitHub Actions 相同的发布门槛
 python scripts\check_posts.py --strict
+~~~
+
+**macOS 终端：**
+
+~~~bash
+# 本地检查：错误会阻止命令，草稿和外部图片只显示警告
+python3 scripts/check_posts.py
+
+# 与 GitHub Actions 相同的发布门槛
+python3 scripts/check_posts.py --strict
 ~~~
 
 检查器不依赖 PyYAML 等第三方包。它会检查：
@@ -346,7 +442,7 @@ static/                           # 图片、字体等静态资源
 
 更换其他主题时，先把主题加入 themes，例如：
 
-~~~powershell
+~~~bash
 git submodule add https://github.com/主题作者/主题仓库.git themes/NewTheme
 ~~~
 
@@ -379,12 +475,14 @@ public/、Hugo 缓存和 .tools/ 不进入 Git。
 - 提示块、折叠块等富文本发布前应在本地预览中检查。
 - 图片归档名按文章内首次出现顺序生成，例如 01-architecture.png。同一张源图被多次引用时只归档一次。
 - 原始导出会留在本机 inbox/_processed/，Git 只保存整理后的文章和图片。
-- 日常发布只需要 `.\scripts\publish.ps1 -Push`。
+- 日常发布在 Windows 上只需要 `.\scripts\publish.ps1 -Push`，在 macOS 上只需要 `bash scripts/publish.sh --push`。
 
 ### 常见问题
 
 **本地提示找不到 Hugo**  
-直接运行 `.\scripts\preview.ps1 -IncludeDrafts` 或 `.\scripts\setup.ps1`。脚本会自动下载便携版 Hugo，不需要修改系统 PATH。
+Windows 直接运行 `.\scripts\preview.ps1 -IncludeDrafts` 或 `.\scripts\setup.ps1`，脚本会自动下载便携版 Hugo，不需要修改系统 PATH。
+
+macOS 先运行 `brew install hugo`（Git 和 Python 可用 `brew install git python` 安装），重新打开终端后再运行 `bash scripts/setup.sh`。
 
 **本地提示找不到 PaperMod 或 theme.toml**  
 运行：
@@ -394,13 +492,21 @@ git submodule update --init --recursive
 ~~~
 
 **inbox 放进文章后本地还是看不到**  
-重新运行 `.\scripts\preview.ps1 -IncludeDrafts`。它会先导入 inbox，再启动网站。打开 <http://localhost:1313> 查看。
+Windows 重新运行 `.\scripts\preview.ps1 -IncludeDrafts`，macOS 重新运行 `bash scripts/preview.sh --include-drafts`。它们会先导入 inbox，再启动网站。打开 <http://localhost:1313> 查看。
 
 **远程仓库或线上博客没有新文章**  
 通常是只执行了普通 git push，没有提交整理后的 content/posts。运行：
 
+**Windows PowerShell：**
+
 ~~~powershell
 .\scripts\publish.ps1 -Push
+~~~
+
+**macOS 终端：**
+
+~~~bash
+bash scripts/publish.sh --push
 ~~~
 
 这个命令会检查并推送已有本地提交，也会处理 inbox 中尚未导入的内容。
@@ -408,8 +514,16 @@ git submodule update --init --recursive
 **同一篇文章重新导出后提示已存在**  
 确认要用新导出完整替换旧文章时运行：
 
+**Windows PowerShell：**
+
 ~~~powershell
 .\scripts\publish.ps1 -Push -Force
+~~~
+
+**macOS 终端：**
+
+~~~bash
+bash scripts/publish.sh --push --force
 ~~~
 
 **提示 Branch "main" is not allowed to deploy to github-pages**  
@@ -418,7 +532,7 @@ git submodule update --init --recursive
 **提示 git push 失败**  
 确认已经登录 GitHub、远程地址正确，并且对 gendlee/gendlee.github.io 有推送权限。项目使用 SSH：
 
-~~~powershell
+~~~bash
 git remote -v
 ~~~
 
@@ -431,5 +545,10 @@ origin  git@github.com:gendlee/gendlee.github.io.git
 **Pages 显示 404 或没有触发部署**  
 确认仓库 Settings → Pages 的 Source 是 GitHub Actions，并检查 Actions 中 Build and deploy Hugo site 是否成功。
 
-**Hugo 自动下载失败**  
+**Hugo 自动下载失败（Windows）**
+
 检查电脑能否访问 github.com。也可以手动安装 Hugo 0.173.2 或更高版本并加入 PATH，脚本会优先使用全局 Hugo。
+
+**macOS 提示 Permission denied 或 bash: command not found**
+
+确认命令是在项目根目录执行，并使用 `bash scripts/setup.sh`、`bash scripts/preview.sh --include-drafts`、`bash scripts/publish.sh --push`。如果提示找不到 `bash`，检查系统环境或重新打开终端。
